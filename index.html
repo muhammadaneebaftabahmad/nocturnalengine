@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>My Portfolio</title>
+    <link rel="icon" href="https://win98icons.alexmeub.com/icons/png/computer_explorer-4.png">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- SYSTEM CORE --- */
+        :root {
+            --win-gray: #c0c0c0;
+            --win-blue: #000080;
+            --win-bevel-light: #ffffff;
+            --win-bevel-dark: #808080;
+            --win-bevel-black: #000000;
+        }
+
+        * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            margin: 0; padding: 0;
+            background-color: #008080; 
+            font-family: 'Tahoma', sans-serif; font-size: 11px;
+            overflow: hidden; height: 100vh; cursor: default;
+            touch-action: none;
+        }
+
+        /* --- BIOS BOOT --- */
+        #bios {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: #000; color: #ccc; font-family: 'VT323', monospace; font-size: 18px;
+            padding: 30px; z-index: 99999; display: flex; flex-direction: column;
+            justify-content: flex-start;
+        }
+        #boot-btn {
+            display: none; margin-top: 20px; align-self: flex-start;
+            background: #ccc; color: black; border: none; padding: 10px 20px;
+            font-family: 'VT323', monospace; font-size: 20px; cursor: pointer;
+        }
+        .blink { animation: blink 1s infinite; }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        /* --- DESKTOP ICONS --- */
+        #desktop { width: 100%; height: 100%; position: relative; }
+        
+        .icon-grid {
+            position: absolute; top: 0; left: 0; bottom: 40px; right: 0;
+            display: flex; flex-direction: column; flex-wrap: wrap;
+            align-content: flex-start; padding: 10px; gap: 15px;
+            overflow-x: auto;
+        }
+
+        .icon {
+            width: 75px; display: flex; flex-direction: column; align-items: center;
+            padding: 5px; border: 1px dotted transparent; 
+            color: white; cursor: pointer; text-align: center;
+        }
+        .icon:hover { border: 1px dotted white; background: rgba(0,0,0,0.1); }
+        .icon:active { background: rgba(0,0,0,0.3); }
+        .icon img { width: 32px; height: 32px; margin-bottom: 5px; pointer-events: none; }
+        .icon span { background: transparent; padding: 1px 3px; text-shadow: 1px 1px 1px black; line-height: 1.2; pointer-events: none; }
+
+        /* --- WINDOW SYSTEM --- */
+        .window {
+            position: absolute; background: var(--win-gray);
+            border-top: 2px solid var(--win-bevel-light); border-left: 2px solid var(--win-bevel-light);
+            border-right: 2px solid var(--win-bevel-black); border-bottom: 2px solid var(--win-bevel-black);
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.5); display: none; flex-direction: column;
+            padding: 3px; min-width: 200px;
+        }
+        .title-bar {
+            height: 25px;
+            background: linear-gradient(90deg, var(--win-blue), #1084d0);
+            padding: 2px; margin-bottom: 2px; display: flex; justify-content: space-between; align-items: center;
+        }
+        .window.inactive .title-bar { background: #808080; }
+        .title-text { color: white; font-weight: bold; font-size: 12px; display: flex; align-items: center; gap: 5px; padding-left: 5px; }
+        .win-btn {
+            width: 20px; height: 18px; background: var(--win-gray);
+            border: 1px solid; border-color: #fff #000 #000 #fff;
+            display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: bold; cursor: pointer;
+        }
+        .win-btn:active { border-color: #000 #fff #fff #000; transform: translate(1px, 1px); }
+        .window-content {
+            flex: 1; border: 2px solid; border-color: #808080 #fff #fff #808080;
+            background: white; color: black; overflow: auto; position: relative;
+        }
+
+        /* --- LIGHTBOX (IMAGE ZOOM) --- */
+        #lightbox {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85); z-index: 999999;
+            justify-content: center; align-items: center; cursor: zoom-out;
+        }
+        #lightbox img {
+            max-width: 90%; max-height: 90%; border: 4px solid white;
+            box-shadow: 0 0 20px black; animation: popIn 0.2s ease-out;
+        }
+        @keyframes popIn { from {transform: scale(0.8); opacity: 0;} to {transform: scale(1); opacity: 1;} }
+
+        /* --- MOBILE OPTIMIZATION --- */
+        @media (max-width: 768px) {
+            .icon-grid { flex-direction: row; align-content: flex-start; justify-content: space-around; }
+            .window { top: 0 !important; left: 0 !important; width: 100% !important; height: calc(100% - 30px) !important; border: none; z-index: 9999 !important; }
+            .start-menu { bottom: 30px; left: 0; width: 100%; border-right: none; }
+            .title-bar { cursor: default; }
+            body { font-size: 14px; }
+            .title-text { font-size: 14px; }
+            .file-item, .cert-item, .elec-item { padding: 10px; } 
+        }
+
+        /* --- APP SPECIFIC STYLES --- */
+        .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; padding: 10px; background: var(--win-gray); height: 100%; }
+        .calc-screen { grid-column: span 4; background: white; border: 2px solid #808080; height: 40px; text-align: right; padding: 5px; font-family: monospace; font-size: 20px; margin-bottom: 5px; }
+        .calc-btn { background: var(--win-gray); border: 2px solid; border-color: #fff #000 #000 #fff; cursor: pointer; font-weight: bold; font-size: 14px; }
+        
+        .cert-container, .explorer-layout { display: flex; height: 100%; }
+        .cert-list, .explorer-sidebar { width: 140px; background: white; border-right: 1px solid #ccc; padding: 10px; overflow-y: auto; }
+        .cert-display, .explorer-main { flex: 1; padding: 15px; background: #ece9d8; display: flex; flex-direction: column; overflow-y: auto; }
+        
+        .zoomable { cursor: zoom-in; transition: transform 0.1s; }
+        .zoomable:hover { transform: scale(1.02); }
+
+        .paint-toolbar { background: var(--win-gray); display: flex; gap: 5px; padding: 4px; border-bottom: 1px solid #808080; flex-wrap: wrap; }
+        .color-palette { display: flex; gap: 4px; flex-wrap: wrap; flex: 1; }
+        .color-swatch { width: 18px; height: 18px; border: 1px solid #808080; cursor: pointer; }
+        
+        .notepad-area { width: 100%; height: 100%; border: none; resize: none; padding: 10px; font-family: 'Courier New', monospace; font-size: 13px; outline: none; background: white; }
+
+        /* --- TASKBAR --- */
+        .taskbar {
+            position: fixed; bottom: 0; left: 0; width: 100%; height: 30px; background: var(--win-gray);
+            border-top: 2px solid var(--win-bevel-light); display: flex; align-items: center; padding: 2px; z-index: 10000;
+        }
+        .start-btn {
+            height: 24px; width: 70px; background: var(--win-gray); border: 2px solid; border-color: #fff #000 #000 #fff;
+            display: flex; align-items: center; justify-content: center; gap: 4px; font-weight: bold; cursor: pointer;
+        }
+        .start-btn.active { border-color: #000 #fff #fff #000; padding-top: 2px; }
+        /* WIDTH INCREASED FOR FULL DATE */
+        .tray { margin-left: auto; width: 190px; height: 24px; border: 2px solid; border-color: #808080 #fff #fff #808080; display: flex; align-items: center; justify-content: center; font-size: 11px; margin-right: 2px; padding-right:5px;}
+
+        /* Start Menu */
+        .start-menu {
+            position: fixed; bottom: 30px; left: 2px; width: 200px; background: var(--win-gray);
+            border: 2px solid; border-color: #fff #000 #000 #fff; display: none; flex-direction: column; z-index: 10001; padding: 3px;
+        }
+        .start-side { position: absolute; left: 3px; top: 3px; bottom: 3px; width: 25px; background: linear-gradient(#000080, #1084d0); color: white; writing-mode: vertical-rl; transform: rotate(180deg); text-align: center; font-weight: bold; font-size: 18px; }
+        .start-item { padding: 8px 10px 8px 35px; cursor: pointer; display: flex; align-items: center; gap: 10px; font-size: 13px; }
+        .start-item:hover { background: #000080; color: white; }
+
+        .file-item, .cert-item, .elec-item { padding: 8px 5px; cursor: pointer; border-bottom: 1px dotted #ccc; font-size: 12px;}
+        .file-item:hover, .cert-item:hover { background: #000080; color: white; }
+    </style>
+</head>
+<body>
+
+    <div id="lightbox" onclick="closeLightbox()">
+        <img id="lb-img" src="">
+    </div>
+
+    <div id="bios">
+        <div>Award Modular BIOS v4.51PG</div>
+        <div>Copyright (C) 1984-98, Award Software, Inc.</div>
+        <br>
+        <div>PENTIUM-III CPU at 500MHz</div>
+        <div>Memory Test: 64536K OK</div>
+        <br>
+        <div>Detecting System ...</div>
+        <div>Loading Portfolio ...</div>
+        <br>
+        <div>System Ready.</div>
+        <button id="boot-btn" onclick="bootUp()">PRESS TO BOOT</button>
+    </div>
+
+    <div id="desktop">
+        <div class="icon-grid">
+            <div class="icon" onclick="openWindow('about')">
+                <img src="https://win98icons.alexmeub.com/icons/png/computer_explorer-4.png"><span>My Computer</span>
+            </div>
+            <div class="icon" onclick="openWindow('resume')">
+                <img src="https://win98icons.alexmeub.com/icons/png/notepad-2.png"><span>About_Me.txt</span>
+            </div>
+            
+            <div class="icon" onclick="openWindow('readme')">
+                <img src="https://win98icons.alexmeub.com/icons/png/msg_information-0.png"><span>System_Info.txt</span>
+            </div>
+            
+            <div class="icon" onclick="openWindow('projects')">
+                <img src="https://win98icons.alexmeub.com/icons/png/directory_open_file_mydocs-4.png"><span>Projects</span>
+            </div>
+            <div class="icon" onclick="openWindow('electronics')">
+                <img src="https://win98icons.alexmeub.com/icons/png/hardware-2.png"><span>Electronics</span>
+            </div>
+            <div class="icon" onclick="openWindow('certifications')">
+                <img src="https://win98icons.alexmeub.com/icons/png/certificate-1.png"><span>Certificates</span>
+            </div>
+            <div class="icon" onclick="openWindow('snake')">
+                <img src="https://win98icons.alexmeub.com/icons/png/game_mine_1-0.png"><span>Snake</span>
+            </div>
+            <div class="icon" onclick="openWindow('paint')">
+                <img src="https://win98icons.alexmeub.com/icons/png/paint_file-2.png"><span>Paint</span>
+            </div>
+            <div class="icon" onclick="openWindow('calculator')">
+                <img src="https://win98icons.alexmeub.com/icons/png/calculator-0.png"><span>Calculator</span>
+            </div>
+            <div class="icon" onclick="window.open('https://github.com', '_blank')">
+                <img src="https://win98icons.alexmeub.com/icons/png/msie1-2.png"><span>GitHub</span>
+            </div>
+            <div class="icon" onclick="window.open('https://www.youtube.com/channel/UCLmyu5af8b6fBmmx6NiM91g', '_blank')">
+                <img src="https://win98icons.alexmeub.com/icons/png/cd_audio_cd_a-4.png"><span>YouTube</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="resume" class="window" style="top:5%; left:35%; width:450px; height:400px;">
+        <div class="title-bar" onmousedown="dragStart(event, 'resume')">
+            <div class="title-text"><img src="https://win98icons.alexmeub.com/icons/png/notepad-2.png" width="16"> About_Me.txt - Notepad</div>
+            <div class="win-btn" onclick="closeWindow('resume')">X</div>
+        </div>
+        <div class="window-content">
+            <textarea class="notepad-area">
+NAME: M.Aneeb Aftab
+LOCATION: Lahore, Pakistan
+
+> ACADEMIC RECORD
+----------------------------------------
+Matriculation: 1032 / 1100
+FSc: 1052 / 1200
+College:  Government College University,Lahore (GCUL)
+
+> OBJECTIVES
+----------------------------------------
+To persue Computer Science at LUMS and make an impact in the field of technology through innovative projects and research.
+
+> SKILLS
+----------------------------------------
+- Python Programming
+- Embedded Systems (Arduino/ESP8266)
+- Web Technologies (HTML/CSS/JS)
+            </textarea>
+        </div>
+    </div>
+
+    <div id="readme" class="window" style="top:8%; left:30%; width:400px; height:350px;">
+        <div class="title-bar" onmousedown="dragStart(event, 'readme')">
+            <div class="title-text"><img src="https://win98icons.alexmeub.com/icons/png/msg_information-0.png" width="16"> System_Info.txt</div>
+            <div class="win-btn" onclick="closeWindow('readme')">X</div>
+        </div>
+        <div class="window-content">
+            <textarea class="notepad-area">
+TECHNICAL DOCUMENTATION
+-----------------------
+PROJECT: Portfolio OS
+VERSION: 1.0 
+
+ARCHITECTURE:
+This is a Single Page Application (SPA) built using vanilla HTML5, CSS3, and JavaScript (ES6+).
+
+KEY FEATURES:
+1. Custom Window Manager: Implements Z-Index layering and active state management.
+2. DOM Manipulation: Dynamic creation of taskbar items and window rendering.
+3. Canvas API: Powered the MS Paint clone and Snake game logic.
+4. Mobile Responsive: Uses CSS Media Queries to transform "Floating Windows" into "Full Screen Apps" on mobile devices.
+            </textarea>
+        </div>
+    </div>
+
+    <div id="about" class="window" style="top:10%; left:20%; width:450px; height:350px;">
+        <div class="title-bar" onmousedown="dragStart(event, 'about')">
+            <div class="title-text"><img src="https://win98icons.alexmeub.com/icons/png/computer_explorer-0.png" width="16"> My Computer</div>
+            <div class="win-btn" onclick="closeWindow('about')">X</div>
+        </div>
+        <div class="window-content" style="padding:20px; display:flex; gap:15px;">
+            <img src="https://win98icons.alexmeub.com/icons/png/computer_explorer-4.png" width="64" height="64">
+            <div>
+                <h3>System Properties</h3>
+                <p><strong>User:</strong> M.Aneeb Aftab</p>
+                <p><strong>Based in:</strong> Lahore, Pakistan <img src="https://flagcdn.com/16x12/pk.png" style="vertical-align: middle; margin-left: 5px;"></p>
+                <p><strong>Role:</strong> Self-taught Engineer</p>
+                <hr>
+                <p>Passionate about programming, electronics, and making cool projects. I built this OS simulation to demonstrate my frontend engineering skills. This webpage is inspired from Windows 98.</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="projects" class="window" style="top:15%; left:25%; width:550px; height:350px;">
+        <div class="title-bar" onmousedown="dragStart(event, 'projects')">
+            <div class="title-text"><img src="https://win98icons.alexmeub.com/icons/png/directory_open_file_mydocs-4.png" width="16"> C:\Projects</div>
+            <div class="win-btn" onclick="closeWindow('projects')">X</div>
+        </div>
+        <div style="background:#ece9d8; padding:2px;">File Edit View Help</div>
+        <div class="window-content explorer-layout">
+            <div class="explorer-sidebar">
+                <p><strong>Places</strong></p>
+                <div>📂 Desktop</div>
+                <div style="color:blue">📂 Projects</div>
+                <div>📂 Network</div>
+            </div>
+            <div class="explorer-main">
+                <div class="file-item">
+                    <img src="ptic.png" width="24">
+                    <div>
+                        <strong>Portfolio_OS.html</strong><br>
+                        <span style="color:#666">Built from scratch (Vanilla JS).</span>
+                    </div>
+                </div>
+                <div class="file-item">
+                    <img src="https://win98icons.alexmeub.com/icons/png/game_solitaire-0.png" width="24">
+                    <div>
+                        <strong>TicTacToe_AI.exe</strong><br>
+                        <span style="color:#666">TicTacToe game that can never lose using Minimax Algorithm.</span>
+                    </div>
+                </div>
+                <div class="file-item">
+                    <img src="https://win98icons.alexmeub.com/icons/png/world-2.png" width="24">
+                    <div>
+                        <strong>Airline_Sys.cpp</strong><br>
+                        <span style="color:#666">Flight booking management system.</span>
+                    </div>
+                </div>
+                <div class="file-item">
+                    <img src="https://win98icons.alexmeub.com/icons/png/console_prompt-0.png" width="24">
+                    <div>
+                        <strong>Maze_Runner.exe</strong><br>
+                        <span style="color:#666">Console-based pathfinding game.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="snake" class="window" style="top:20%; left:30%; width:320px; height:360px;">
+        <div class="title-bar" onmousedown="dragStart(event, 'snake')">
+            <div class="title-text"><img src="https://win98icons.alexmeub.com/icons/png/game_mine_1-0.png" width="16"> Snake.exe</div>
+            <div class="win-btn" onclick="closeWindow('snake')">X</div>
+        </div>
+        <div class="window-content" style="background:black; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#0f0;">
+            <div style="font-family:'Courier New'; font-weight:bold; margin-bottom:5px;">SCORE: <span id="snakeScore">0</span></div>
+            <canvas id="snakeCanvas" width="280" height="280" style="border:1px solid #0f0;"></canvas>
+            <div style="margin-top:5px; text-align:center; font-family:'Courier New'">
+                <button onclick="initSnake()">START</button>
+                <div style="font-size:10px; margin-top:5px;">(Use Arrow Keys or Swipe)</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="calculator" class="window" style="top:25%; left:35%; width:220px; height:280px;">
+        <div class="title-bar" onmousedown="dragStart(event, 'calculator')">
+            <div class="title-text"><img src="https://win98icons.alexmeub.com/icons/png/calculator-0.png" width="16"> Calculator</div>
+            <div class="win-btn" onclick="closeWindow('calculator')">X</div>
+        </div>
+        <div class="window-content" style="background:#ece9d8;">
+            <div class="calc-grid">
+                <input type="text" id="calcDisplay" class="calc-screen" readonly>
+                <button class="calc-btn" onclick="calcAppend('1')">1</button>
+                <button class="calc-btn" onclick="calcAppend('2')">2</button>
+                <button class="calc-btn" onclick="calcAppend('3')">3</button>
+                <button class="calc-btn" onclick="calcAppend('+')">+</button>
+                <button class="calc-btn" onclick="calcAppend('4')">4</button>
+                <button class="calc-btn" onclick="calcAppend('5')">5</button>
+                <button class="calc-btn" onclick="calcAppend('6')">6</button>
+                <button class="calc-btn" onclick="calcAppend('-')">-</button>
+                <button class="calc-btn" onclick="calcAppend('7')">7</button>
+                <button class="calc-btn" onclick="calcAppend('8')">8</button>
+                <button class="calc-btn" onclick="calcAppend('9')">9</button>
+                <button class="calc-btn" onclick="calcAppend('*')">*</button>
+                <button class="calc-btn" onclick="calcClear()">C</button>
+                <button class="calc-btn" onclick="calcAppend('0')">0</button>
+                <button class="calc-btn" onclick="calcSolve()">=</button>
+                <button class="calc-btn" onclick="calcAppend('/')">/</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="electronics" class="window" style="top:15%; left:15%; width:550px; height:400px;">
+        <div class="title-bar" onmousedown="dragStart(event, 'electronics')">
+            <div class="title-text"><img src="https://win98icons.alexmeub.com/icons/png/hardware-2.png" width="16"> Electronics Workbench</div>
+            <div class="win-btn" onclick="closeWindow('electronics')">X</div>
+        </div>
+        <div class="window-content cert-container">
+            <div class="cert-list">
+                <div class="cert-item" onclick="showElec('radar')">📡 Radar System</div>
+                <div class="cert-item" onclick="showElec('batcave')">🦇 Bat-Defence</div>
+                <div class="cert-item" onclick="showElec('iss')">🛰 ISS Tracker</div>
+            </div>
+            <div class="cert-display">
+                <div style="width:100%; height:150px; background:#000; display:flex; align-items:center; justify-content:center; border:2px inset white; margin-bottom:10px;">
+                    <img id="elecImg" class="zoomable" src="radar.jpg" style="max-width:100%; max-height:100%; cursor:zoom-in;" onclick="openLightbox(this.src)">
+                </div>
+                <h3 id="elecTitle" style="margin:0">Select a Project</h3>
+                <p id="elecDesc">Click on the left to view project details.</p>
+                <button onclick="window.open('https://www.youtube.com/channel/UCLmyu5af8b6fBmmx6NiM91g', '_blank')">Watch on YouTube</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="certifications" class="window" style="top:30%; left:40%; width:500px; height:350px;">
+        <div class="title-bar" onmousedown="dragStart(event, 'certifications')">
+            <div class="title-text"><img src="https://win98icons.alexmeub.com/icons/png/certificate-1.png" width="16"> Udemy Certifications</div>
+            <div class="win-btn" onclick="closeWindow('certifications')">X</div>
+        </div>
+        <div class="window-content cert-container">
+            <div class="cert-list">
+                <div class="cert-item" onclick="showCert('cert1')">📜 Python App Dev</div>
+                <div class="cert-item" onclick="showCert('cert2')">📜 Python Beginner</div>
+                <div class="cert-item" onclick="showCert('cert3')">📜 Web Development</div>
+            </div>
+            <div class="cert-display">
+                <img id="certImg" class="zoomable" src="C1.jpg" style="width:100px; margin-bottom:10px; border:2px solid #000; cursor:zoom-in;" onclick="openLightbox(this.src)">
+                <h3 id="certTitle" style="margin:0">Select Certificate</h3>
+                <p id="certDesc" style="text-align:center">Click the image to zoom in.</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="paint" class="window" style="top:25%; left:25%; width:500px; height:400px;">
+        <div class="title-bar" onmousedown="dragStart(event, 'paint')">
+            <div class="title-text"><img src="https://win98icons.alexmeub.com/icons/png/paint_file-2.png" width="16"> Paint</div>
+            <div class="win-btn" onclick="closeWindow('paint')">X</div>
+        </div>
+        <div class="paint-toolbar">
+            <button onclick="setTool('brush')">🖌</button>
+            <button onclick="setTool('eraser')">⬜</button>
+            <button onclick="clearCanvas()">❌</button>
+            <div class="color-palette">
+                <div class="color-swatch" style="background:black" onclick="setColor('black')"></div>
+                <div class="color-swatch" style="background:gray" onclick="setColor('gray')"></div>
+                <div class="color-swatch" style="background:red" onclick="setColor('red')"></div>
+                <div class="color-swatch" style="background:orange" onclick="setColor('orange')"></div>
+                <div class="color-swatch" style="background:yellow" onclick="setColor('yellow')"></div>
+                <div class="color-swatch" style="background:green" onclick="setColor('green')"></div>
+                <div class="color-swatch" style="background:blue" onclick="setColor('blue')"></div>
+                <div class="color-swatch" style="background:purple" onclick="setColor('purple')"></div>
+                <div class="color-swatch" style="background:white" onclick="setColor('white')"></div>
+            </div>
+        </div>
+        <div class="window-content" style="background:#808080; padding:3px; overflow:hidden;">
+            <canvas id="paintCanvas" width="480" height="340" style="background:white; cursor:crosshair;"></canvas>
+        </div>
+    </div>
+
+    <div class="taskbar">
+        <div class="start-btn" id="startBtn" onclick="toggleStart()">
+            <img src="https://win98icons.alexmeub.com/icons/png/windows-0.png" width="16"> Start
+        </div>
+        <div style="width:2px; border-left:1px solid #808080; border-right:1px solid white; margin:0 5px; height:20px;"></div>
+        <div id="taskbarList" style="display:flex; gap:2px; flex:1; overflow-x:auto;"></div>
+        <div class="tray">
+    <img id="vol-btn" src="https://win98icons.alexmeub.com/icons/png/loudspeaker_rays-0.png" onclick="toggleMute()" style="cursor: pointer; margin-right: 8px; width: 16px;" title="Mute/Unmute">
+    <span id="clock">12:00:00 PM</span>
+</div>
+    </div>
+
+    <div class="start-menu" id="startMenu">
+        <div class="start-side">WINDOWS 98</div>
+        <div class="start-item" onclick="openWindow('about')"><img src="https://win98icons.alexmeub.com/icons/png/computer_explorer-4.png" width="24"> System Info</div>
+        <div class="start-item" onclick="openWindow('resume')"><img src="https://win98icons.alexmeub.com/icons/png/notepad-2.png" width="24"> About_Me.txt</div>
+        <div class="start-item" onclick="openWindow('readme')"><img src="https://win98icons.alexmeub.com/icons/png/msg_information-0.png" width="24"> System_Info.txt</div>
+        <div class="start-item" onclick="openWindow('projects')"><img src="https://win98icons.alexmeub.com/icons/png/directory_open_file_mydocs-4.png" width="24"> Projects</div>
+        <div style="height:1px; background:gray; margin:5px 0;"></div>
+        <div class="start-item" onclick="openWindow('snake')"><img src="https://win98icons.alexmeub.com/icons/png/game_mine_1-0.png" width="24"> Snake</div>
+        <div class="start-item" onclick="openWindow('paint')"><img src="https://win98icons.alexmeub.com/icons/png/paint_file-2.png" width="24"> Paint</div>
+        <div style="height:1px; background:gray; margin:5px 0;"></div>
+        <div class="start-item" onclick="window.close()"><img src="https://win98icons.alexmeub.com/icons/png/shut_down_cool-4.png" width="24"> Shut Down</div>
+    </div>
+
+    <script>
+        /* --- SOUNDS (Startup & Click) --- */
+const bootSound = new Audio('https://www.myinstants.com/media/sounds/windows-98-startup.mp3');
+const clickSound = new Audio('https://www.myinstants.com/media/sounds/mouse-click-sound-effect.mp3');
+clickSound.volume = 0.4; 
+
+// --- MUTE LOGIC ---
+let isMuted = false;
+
+function toggleMute() {
+    isMuted = !isMuted;
+    const btn = document.getElementById('vol-btn');
+    if(isMuted) {
+        btn.style.opacity = '0.5';
+        btn.style.filter = 'grayscale(100%)';
+    } else {
+        btn.style.opacity = '1';
+        btn.style.filter = 'none';
+    }
+}
+
+// Play click sound ONLY if not muted
+document.addEventListener('mousedown', () => {
+    if (!isMuted) {
+        clickSound.currentTime = 0;
+        clickSound.play().catch(() => {});
+    }
+});
+
+// --- BOOT ---
+function bootUp() {
+    if (!isMuted) bootSound.play().catch(e => console.log("Audio blocked"));
+    document.getElementById('bios').style.display = 'none';
+    openWindow('about');
+
+        }
+        setTimeout(() => { document.getElementById('boot-btn').style.display = 'block'; }, 1500);
+
+        // --- CLOCK WITH FULL DATE ---
+        setInterval(() => { 
+            const now = new Date();
+            // Restored the exact format you liked: "Sat, Jan 17, 12:00:00 PM"
+            const options = { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit' };
+            document.getElementById('clock').innerText = now.toLocaleDateString('en-US', options); 
+        }, 1000);
+
+        // --- WINDOW MANAGER ---
+        let zIndex = 100, activeWin = null, isDragging = false, dragOffset = {x:0, y:0};
+        const isMobile = window.innerWidth <= 768;
+
+        function openWindow(id) {
+            const win = document.getElementById(id);
+            win.style.display = 'flex';
+            bringToFront(win);
+            toggleStart(false);
+            if(id === 'paint') initPaint();
+            if(id === 'snake') initSnake();
+        }
+
+        function closeWindow(id) { 
+            document.getElementById(id).style.display = 'none'; 
+            if(id === 'snake') clearInterval(sLoop);
+        }
+        
+        function bringToFront(win) {
+            zIndex++; win.style.zIndex = zIndex;
+            document.querySelectorAll('.window').forEach(w => w.classList.add('inactive'));
+            win.classList.remove('inactive');
+        }
+
+        function dragStart(e, id) {
+            if(isMobile) return; 
+            e.preventDefault();
+            activeWin = document.getElementById(id);
+            bringToFront(activeWin);
+            const rect = activeWin.getBoundingClientRect();
+            dragOffset.x = e.clientX - rect.left;
+            dragOffset.y = e.clientY - rect.top;
+            isDragging = true;
+        }
+        
+        window.addEventListener('mousemove', e => {
+            if(isDragging && activeWin && !isMobile) {
+                activeWin.style.left = (e.clientX - dragOffset.x) + 'px';
+                activeWin.style.top = (e.clientY - dragOffset.y) + 'px';
+            }
+        });
+        window.addEventListener('mouseup', () => { isDragging = false; activeWin = null; });
+
+        // --- START MENU ---
+        function toggleStart(force) {
+            const menu = document.getElementById('startMenu');
+            const btn = document.getElementById('startBtn');
+            const show = force !== undefined ? force : menu.style.display !== 'flex';
+            menu.style.display = show ? 'flex' : 'none';
+            if(show) { btn.classList.add('active'); menu.style.zIndex = zIndex+999; }
+            else btn.classList.remove('active');
+        }
+        window.addEventListener('mousedown', e => {
+            if(!e.target.closest('.start-menu') && !e.target.closest('#startBtn')) toggleStart(false);
+        });
+
+        // --- CALCULATOR ---
+        function calcAppend(val) { document.getElementById('calcDisplay').value += val; }
+        function calcClear() { document.getElementById('calcDisplay').value = ''; }
+        function calcSolve() { 
+            try { document.getElementById('calcDisplay').value = eval(document.getElementById('calcDisplay').value); }
+            catch { document.getElementById('calcDisplay').value = 'Error'; }
+        }
+
+        // --- ELECTRONICS & CERTS ---
+        const elecData = {
+            'radar': { 
+                title:'Radar System', 
+                desc:'Ultrasonic Radar System utilizing Arduino Uno and Processing IDE to map objects in real-time on a digital display.', 
+                img:'radar.jpg' 
+            },
+            'batcave': { 
+                title:'Bat-Cave Defence', 
+                desc:'A security system inspired by my favourite superhero Batman.The motor moves according to the commands given by computer.', 
+                img:'batcave.jpg' 
+            },
+            'iss': { 
+                title:'ISS Tracker', 
+                desc:'Real-time International Space Station tracking device using ESP8266 to fetch coordinates via API.', 
+                img:'iss.jpg' 
+            }
+        };
+        
+        // FIXED CERT KEYS
+        const certData = {
+            'cert1': { title:'Python App Development', desc:'Learnt Python programming and application development', img:'C1.jpg' },
+            'cert2': { title:'Python Beginner Course', desc:'Learnt the basics of Python programming', img:'C2.jpg' },
+            'cert3': { title:'All in One Web Development', desc:'Got me into web development', img:'C3.jpg' }
+        };
+
+        function showElec(k) {
+            document.getElementById('elecTitle').innerText = elecData[k].title;
+            document.getElementById('elecDesc').innerText = elecData[k].desc;
+            document.getElementById('elecImg').src = elecData[k].img;
+        }
+        
+        function showCert(k) {
+            document.getElementById('certTitle').innerText = certData[k].title;
+            document.getElementById('certDesc').innerText = certData[k].desc;
+            document.getElementById('certImg').src = certData[k].img;
+        }
+
+        // --- LIGHTBOX ---
+        function openLightbox(src) {
+            document.getElementById('lb-img').src = src;
+            document.getElementById('lightbox').style.display = 'flex';
+        }
+        function closeLightbox() {
+            document.getElementById('lightbox').style.display = 'none';
+        }
+
+        // --- PAINT ---
+        let pCtx, painting=false, pColor='black', pTool='brush';
+        function initPaint() {
+            const c = document.getElementById('paintCanvas');
+            pCtx = c.getContext('2d'); pCtx.lineCap='round'; pCtx.lineWidth=3;
+            c.onmousedown = e => { painting=true; pCtx.beginPath(); draw(e); };
+            c.onmouseup = () => { painting=false; pCtx.beginPath(); };
+            c.onmousemove = draw;
+            c.ontouchstart = e => { painting=true; pCtx.beginPath(); drawTouch(e); };
+            c.ontouchend = () => { painting=false; pCtx.beginPath(); };
+            c.ontouchmove = drawTouch;
+        }
+        function draw(e) {
+            if(!painting) return;
+            const r = document.getElementById('paintCanvas').getBoundingClientRect();
+            pCtx.strokeStyle = pTool==='eraser'?'white':pColor;
+            pCtx.lineWidth = pTool==='eraser'?10:3;
+            pCtx.lineTo(e.clientX - r.left, e.clientY - r.top);
+            pCtx.stroke(); pCtx.beginPath(); pCtx.moveTo(e.clientX - r.left, e.clientY - r.top);
+        }
+        function drawTouch(e) {
+            if(!painting) return;
+            e.preventDefault();
+            const r = document.getElementById('paintCanvas').getBoundingClientRect();
+            const touch = e.touches[0];
+            pCtx.strokeStyle = pTool==='eraser'?'white':pColor;
+            pCtx.lineWidth = pTool==='eraser'?10:3;
+            pCtx.lineTo(touch.clientX - r.left, touch.clientY - r.top);
+            pCtx.stroke(); pCtx.beginPath(); pCtx.moveTo(touch.clientX - r.left, touch.clientY - r.top);
+        }
+        function setColor(c) { pColor=c; pTool='brush'; }
+        function setTool(t) { pTool=t; }
+        function clearCanvas() { pCtx.fillStyle='white'; pCtx.fillRect(0,0,480,340); }
+
+        // --- SNAKE ---
+        let sCtx, sLoop, sScore=0, snake=[], food={}, dir='right';
+        function initSnake() {
+            const c = document.getElementById('snakeCanvas');
+            sCtx = c.getContext('2d');
+            snake=[{x:10,y:10}]; food={x:15,y:15}; sScore=0; dir='right';
+            document.getElementById('snakeScore').innerText = 0;
+            if(sLoop) clearInterval(sLoop);
+            sLoop = setInterval(gameLoop, 150);
+            
+            document.onkeydown = e => {
+                if(e.key==='ArrowUp' && dir!=='down') dir='up';
+                if(e.key==='ArrowDown' && dir!=='up') dir='down';
+                if(e.key==='ArrowLeft' && dir!=='right') dir='left';
+                if(e.key==='ArrowRight' && dir!=='left') dir='right';
+            };
+            
+            let tStartX = 0, tStartY = 0;
+            c.ontouchstart = e => { tStartX = e.touches[0].clientX; tStartY = e.touches[0].clientY; e.preventDefault(); };
+            c.ontouchend = e => {
+                let tEndX = e.changedTouches[0].clientX; let tEndY = e.changedTouches[0].clientY;
+                let dx = tEndX - tStartX; let dy = tEndY - tStartY;
+                if(Math.abs(dx) > Math.abs(dy)) { dir = dx > 0 && dir!=='left' ? 'right' : (dx < 0 && dir!=='right' ? 'left' : dir); }
+                else { dir = dy > 0 && dir!=='up' ? 'down' : (dy < 0 && dir!=='down' ? 'up' : dir); }
+            };
+        }
+        function gameLoop() {
+            let h = {...snake[0]};
+            if(dir==='right') h.x++; if(dir==='left') h.x--; if(dir==='up') h.y--; if(dir==='down') h.y++;
+            if(h.x<0) h.x=27; if(h.x>27) h.x=0; if(h.y<0) h.y=27; if(h.y>27) h.y=0;
+            
+            if(snake.some(s => s.x === h.x && s.y === h.y)) {
+                clearInterval(sLoop);
+                sCtx.fillStyle = "white"; sCtx.font = "20px Courier New"; sCtx.fillText("GAME OVER", 90, 140);
+                return;
+            }
+            
+            if(h.x===food.x && h.y===food.y) {
+                sScore++; document.getElementById('snakeScore').innerText=sScore;
+                food={x:Math.floor(Math.random()*28), y:Math.floor(Math.random()*28)};
+            } else snake.pop();
+            
+            snake.unshift(h);
+            sCtx.fillStyle='black'; sCtx.fillRect(0,0,280,280);
+            sCtx.fillStyle='#0f0'; snake.forEach(p => sCtx.fillRect(p.x*10, p.y*10, 9, 9));
+            sCtx.fillStyle='red'; sCtx.fillRect(food.x*10, food.y*10, 9, 9);
+        }
+    </script>
+</body>
+</html>
